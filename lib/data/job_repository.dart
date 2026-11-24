@@ -1,5 +1,5 @@
-
-import 'mock_data.dart';
+import '../models/job_post.dart';
+import '../models/application.dart';
 import 'result.dart';
 
 abstract class JobRepository {

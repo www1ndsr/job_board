@@ -1,58 +1,6 @@
-class JobPost {
-  final String id;
-  final String title;
-  final String company;
-  final String salaryRange;
-  final List<String> techStack;
-  final String schedule; // e.g., "Part-time", "Internship", "Remote"
-  final String description;
-
-  const JobPost({
-    required this.id,
-    required this.title,
-    required this.company,
-    required this.salaryRange,
-    required this.techStack,
-    required this.schedule,
-    required this.description,
-  });
-}
-
-class Application {
-  final String id;
-  final String jobPostId;
-  final String jobTitle;
-  final String company;
-  final String cvUrl;
-  final String message;
-  final String status; // отправлен / просмотрен / интервью / отказ
-
-  const Application({
-    required this.id,
-    required this.jobPostId,
-    required this.jobTitle,
-    required this.company,
-    required this.cvUrl,
-    required this.message,
-    required this.status,
-  });
-}
-
-class UserProfile {
-  final String name;
-  final String email;
-  final String university;
-  final String faculty;
-  final List<String> skills;
-
-  const UserProfile({
-    required this.name,
-    required this.email,
-    required this.university,
-    required this.faculty,
-    required this.skills,
-  });
-}
+import '../models/job_post.dart';
+import '../models/application.dart';
+import '../models/user_profile.dart';
 
 // Зашитые данные (Mock Data) согласно спецификации (не менее 6 элементов)
 const List<JobPost> mockJobPosts = [
