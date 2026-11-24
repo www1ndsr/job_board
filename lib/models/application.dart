@@ -1,4 +1,3 @@
-
 class Application {
   final String id;
   final String jobPostId;
@@ -27,6 +26,7 @@ class Application {
 
   Application copyWith({
     String? id,
+    String? status,
     String? applicantName,
     String? applicantEmail,
     String? applicantPhone,
@@ -38,7 +38,7 @@ class Application {
       company: company,
       cvUrl: cvUrl,
       message: message,
-      status: status,
+      status: status ?? this.status,
       applicantName: applicantName ?? this.applicantName,
       applicantEmail: applicantEmail ?? this.applicantEmail,
       applicantPhone: applicantPhone ?? this.applicantPhone,

@@ -1,4 +1,3 @@
-
 import '../models/application.dart';
 import 'application_repository.dart';
 import 'mock_data.dart';
@@ -12,8 +11,7 @@ class MockApplicationRepository implements ApplicationRepository {
   bool simulateError = false;
 
   static const _latency = Duration(milliseconds: 800);
-  static const _errorMessage =
-      'Сервер не отвечает — повторите попытку';
+  static const _errorMessage = 'Сервер не отвечает — повторите попытку';
 
   @override
   Future<Result<List<Application>>> fetchAll() async {
@@ -34,8 +32,9 @@ class MockApplicationRepository implements ApplicationRepository {
       return const Err(_errorMessage);
     }
 
-    final index =
-        _applications.indexWhere((application) => application.id == id);
+    final index = _applications.indexWhere(
+      (application) => application.id == id,
+    );
 
     if (index == -1) {
       return const Err('Отклик не существует');
@@ -52,8 +51,7 @@ class MockApplicationRepository implements ApplicationRepository {
       return const Err(_errorMessage);
     }
 
-    final createdApplication =
-        application.copyWith(id: 'app_${_nextId++}');
+    final createdApplication = application.copyWith(id: 'app_${_nextId++}');
 
     _applications.add(createdApplication);
 
@@ -68,9 +66,7 @@ class MockApplicationRepository implements ApplicationRepository {
       return const Err(_errorMessage);
     }
 
-    final index = _applications.indexWhere(
-      (item) => item.id == application.id,
-    );
+    final index = _applications.indexWhere((item) => item.id == application.id);
 
     if (index == -1) {
       return const Err('Отклик не существует');
@@ -89,8 +85,9 @@ class MockApplicationRepository implements ApplicationRepository {
       return const Err(_errorMessage);
     }
 
-    final index =
-        _applications.indexWhere((application) => application.id == id);
+    final index = _applications.indexWhere(
+      (application) => application.id == id,
+    );
 
     if (index == -1) {
       return const Err('Отклик не существует');

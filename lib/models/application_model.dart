@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../data/application_repository.dart';
@@ -14,8 +13,7 @@ class ApplicationModel extends ChangeNotifier {
   bool isLoading = false;
   String? error;
 
-  List<Application> get applications =>
-      List.unmodifiable(_applications);
+  List<Application> get applications => List.unmodifiable(_applications);
 
   Application? byId(String id) {
     for (final application in _applications) {
@@ -27,24 +25,24 @@ class ApplicationModel extends ChangeNotifier {
   }
 
   Future<void> load() async {
-  isLoading = true;
-  error = null;
-  notifyListeners();
+    isLoading = true;
+    error = null;
+    notifyListeners();
 
-  final result = await _repository.fetchAll();
+    final result = await _repository.fetchAll();
 
-  switch (result) {
-    case Ok(:final value):
-      _applications = value;
-      error = null;
-    case Err(:final msg):
-      _applications = [];
-      error = msg;
+    switch (result) {
+      case Ok(:final value):
+        _applications = value;
+        error = null;
+      case Err(:final msg):
+        _applications = [];
+        error = msg;
+    }
+
+    isLoading = false;
+    notifyListeners();
   }
-
-  isLoading = false;
-  notifyListeners();
-}
 
   Future<String?> add(Application application) async {
     switch (await _repository.create(application)) {

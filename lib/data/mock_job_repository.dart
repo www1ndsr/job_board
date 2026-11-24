@@ -1,4 +1,3 @@
-
 import '../models/job_post.dart';
 import 'job_repository.dart';
 import 'mock_data.dart';
@@ -12,8 +11,7 @@ class MockJobRepository implements JobRepository {
   bool simulateError = false;
 
   static const _latency = Duration(milliseconds: 800);
-  static const _errorMessage =
-      'Сервер не отвечает — повторите попытку';
+  static const _errorMessage = 'Сервер не отвечает — повторите попытку';
 
   @override
   Future<Result<List<JobPost>>> fetchAll() async {

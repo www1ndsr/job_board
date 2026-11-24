@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 class StatusBadge extends StatelessWidget {
   final String status;
 
-  const StatusBadge({
-    super.key,
-    required this.status,
-  });
+  const StatusBadge({super.key, required this.status});
 
   Color _getBadgeColor(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

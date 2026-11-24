@@ -1,4 +1,3 @@
-
 import '../models/job_post.dart';
 import 'result.dart';
 

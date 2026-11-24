@@ -32,147 +32,130 @@ class JobBoardApp extends StatelessWidget {
     const bgLight = Color(0xFFF7F9FC);
 
     return MultiProvider(
-    providers: [
-      // Mock-репозиторий вакансий
-      Provider<MockJobRepository>(
-        create: (_) => MockJobRepository(),
-      ),
+      providers: [
+        // Mock-репозиторий вакансий
+        Provider<MockJobRepository>(create: (_) => MockJobRepository()),
 
-      // Доступ к тому же репозиторию через интерфейс
-      Provider<JobRepository>(
-        create: (context) => context.read<MockJobRepository>(),
-      ),
-
-      // Mock-репозиторий откликов
-      Provider<MockApplicationRepository>(
-        create: (_) => MockApplicationRepository(),
-      ),
-
-      // Доступ к тому же репозиторию через интерфейс
-      Provider<ApplicationRepository>(
-        create: (context) => context.read<MockApplicationRepository>(),
-      ),
-
-      // Общее состояние вакансий
-      ChangeNotifierProvider<JobModel>(
-        create: (context) =>
-            JobModel(context.read<JobRepository>())..load(),
-      ),
-
-      // Общее состояние откликов
-      ChangeNotifierProvider<ApplicationModel>(
-        create: (context) =>
-            ApplicationModel(context.read<ApplicationRepository>())..load(),
-      ),
-    ],
-  child: MaterialApp.router(
-      title: 'JobBoard FCIM',
-      debugShowCheckedModeBanner: false,
-
-      theme: ThemeData(
-        useMaterial3: true,
-
-        // Общий светлый фон приложения
-        scaffoldBackgroundColor: bgLight,
-
-        // Основная цветовая схема
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: primaryBlue,
-          primary: primaryBlue,
-          surface: Colors.white,
-          surfaceContainerHighest: const Color(0xFFEEF2F6),
-          brightness: Brightness.light,
+        // Доступ к тому же репозиторию через интерфейс
+        Provider<JobRepository>(
+          create: (context) => context.read<MockJobRepository>(),
         ),
 
-        // Основной шрифт
-        fontFamily: 'Roboto',
-
-        // Общий стиль текста
-        textTheme: const TextTheme(
-          headlineMedium: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF1A202C),
-          ),
-          titleLarge: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF1A202C),
-          ),
-          titleMedium: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF2D3748),
-          ),
-          bodyLarge: TextStyle(
-            color: Color(0xFF4A5568),
-          ),
-          bodyMedium: TextStyle(
-            color: Color(0xFF718096),
-          ),
+        // Mock-репозиторий откликов
+        Provider<MockApplicationRepository>(
+          create: (_) => MockApplicationRepository(),
         ),
 
-        // Общий стиль полей ввода
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 16,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(
-              color: Color(0xFFE2E8F0),
-            ),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(
-              color: Color(0xFFE2E8F0),
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-              color: primaryBlue,
-              width: 1.5,
-            ),
-          ),
+        // Доступ к тому же репозиторию через интерфейс
+        Provider<ApplicationRepository>(
+          create: (context) => context.read<MockApplicationRepository>(),
         ),
 
-        // Общий стиль карточек
-        // CardThemeData используется в твоей версии Flutter
-        cardTheme: CardThemeData(
-          color: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(
-              color: Color(0xFFEDF2F7),
-              width: 1,
-            ),
-          ),
+        // Общее состояние вакансий
+        ChangeNotifierProvider<JobModel>(
+          create: (context) => JobModel(context.read<JobRepository>())..load(),
         ),
 
-        // Общий стиль основных кнопок
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            backgroundColor: primaryBlue,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(52),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
+        // Общее состояние откликов
+        ChangeNotifierProvider<ApplicationModel>(
+          create: (context) =>
+              ApplicationModel(context.read<ApplicationRepository>())..load(),
+        ),
+      ],
+      child: MaterialApp.router(
+        title: 'JobBoard FCIM',
+        debugShowCheckedModeBanner: false,
+
+        theme: ThemeData(
+          useMaterial3: true,
+
+          // Общий светлый фон приложения
+          scaffoldBackgroundColor: bgLight,
+
+          // Основная цветовая схема
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: primaryBlue,
+            primary: primaryBlue,
+            surface: Colors.white,
+            surfaceContainerHighest: const Color(0xFFEEF2F6),
+            brightness: Brightness.light,
+          ),
+
+          // Основной шрифт
+          fontFamily: 'Roboto',
+
+          // Общий стиль текста
+          textTheme: const TextTheme(
+            headlineMedium: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1A202C),
             ),
-            elevation: 0,
-            textStyle: const TextStyle(
-              fontSize: 16,
+            titleLarge: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1A202C),
+            ),
+            titleMedium: TextStyle(
               fontWeight: FontWeight.w600,
+              color: Color(0xFF2D3748),
+            ),
+            bodyLarge: TextStyle(color: Color(0xFF4A5568)),
+            bodyMedium: TextStyle(color: Color(0xFF718096)),
+          ),
+
+          // Общий стиль полей ввода
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: primaryBlue, width: 1.5),
+            ),
+          ),
+
+          // Общий стиль карточек
+          // CardThemeData используется в твоей версии Flutter
+          cardTheme: CardThemeData(
+            color: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: const BorderSide(color: Color(0xFFEDF2F7), width: 1),
+            ),
+          ),
+
+          // Общий стиль основных кнопок
+          filledButtonTheme: FilledButtonThemeData(
+            style: FilledButton.styleFrom(
+              backgroundColor: primaryBlue,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(52),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28),
+              ),
+              elevation: 0,
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
-      ),
 
         routerConfig: router,
-    ),
-  );
+      ),
+    );
   }
 }
 
@@ -199,10 +182,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: _currentIndex, children: _screens),
 
       // Нижняя навигация
       bottomNavigationBar: NavigationBar(
@@ -220,10 +200,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         },
 
         destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.login_rounded),
-            label: 'Вход',
-          ),
+          NavigationDestination(icon: Icon(Icons.login_rounded), label: 'Вход'),
 
           NavigationDestination(
             icon: Icon(Icons.work_outline_rounded),

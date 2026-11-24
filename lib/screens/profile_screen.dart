@@ -17,7 +17,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _simulateError = false;
-// Метод подтверждения выхода из аккаунта
+  // Метод подтверждения выхода из аккаунта
   Future<void> _logout(BuildContext context) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -41,7 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context.go('/login'); // Возврат на экран авторизации с очисткой стека
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -114,7 +114,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: scheme.primary.withAlpha(15),
                         borderRadius: BorderRadius.circular(20),
@@ -165,9 +168,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           color: scheme.primary.withAlpha(15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(Icons.picture_as_pdf_rounded, color: scheme.primary),
+                        child: Icon(
+                          Icons.picture_as_pdf_rounded,
+                          color: scheme.primary,
+                        ),
                       ),
-                      title: const Text('CV_Kristina_Perepeliuc.pdf', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      title: const Text(
+                        'CV_Kristina_Perepeliuc.pdf',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
                       subtitle: const Text('Обновлено 2 дня назад • 1.2 MB'),
                       trailing: IconButton(
                         icon: const Icon(Icons.download_rounded),
@@ -181,7 +193,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             const SizedBox(height: 20),
 
-                      // Переключатель симуляции сетевой ошибки.
+            // Переключатель симуляции сетевой ошибки.
             Card(
               child: SwitchListTile(
                 secondary: const Icon(
@@ -204,7 +216,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   });
 
                   context.read<MockJobRepository>().simulateError = value;
-                  context.read<MockApplicationRepository>().simulateError = value;
+                  context.read<MockApplicationRepository>().simulateError =
+                      value;
 
                   // Повторно загружаем данные для проверки ошибки.
                   context.read<JobModel>().load();
@@ -224,21 +237,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {},
                   ),
-                  const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFEDF2F7)),
+                  const Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: Color(0xFFEDF2F7),
+                  ),
                   ListTile(
                     leading: const Icon(Icons.notifications_none_rounded),
                     title: const Text('Уведомления о вакансиях'),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {},
                   ),
-                  const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFEDF2F7)),
+                  const Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: Color(0xFFEDF2F7),
+                  ),
                   ListTile(
                     leading: const Icon(Icons.school_outlined),
                     title: const Text('Данные университета FCIM'),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {},
                   ),
-                  const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFEDF2F7)),
+                  const Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: Color(0xFFEDF2F7),
+                  ),
                   ListTile(
                     leading: const Icon(Icons.help_outline_rounded),
                     title: const Text('Помощь и поддержка'),
@@ -252,7 +280,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 20),
 
             // Кнопка Выхода
-OutlinedButton.icon(
+            OutlinedButton.icon(
               onPressed: () => _logout(context),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),
@@ -261,10 +289,17 @@ OutlinedButton.icon(
                   borderRadius: BorderRadius.circular(28),
                 ),
               ),
-              icon: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 18),
+              icon: const Icon(
+                Icons.logout_rounded,
+                color: Color(0xFFEF4444),
+                size: 18,
+              ),
               label: const Text(
                 'Выйти из аккаунта',
-                style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: Color(0xFFEF4444),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
 

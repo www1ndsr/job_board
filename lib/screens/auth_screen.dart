@@ -127,7 +127,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     child: const Text(
                       'Войти',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],

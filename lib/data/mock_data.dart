@@ -29,7 +29,8 @@ const List<JobPost> mockJobPosts = [
     salaryRange: '1000 - 1400 EUR',
     techStack: ['TypeScript', 'NestJS', 'Redis', 'PostgreSQL'],
     schedule: 'Part-time',
-    description: 'Разработка высоконагруженных API и интеграция с внешними сервисами.',
+    description:
+        'Разработка высоконагруженных API и интеграция с внешними сервисами.',
   ),
   JobPost(
     id: '4',
@@ -38,7 +39,8 @@ const List<JobPost> mockJobPosts = [
     salaryRange: '900 - 1300 EUR',
     techStack: ['React', 'TypeScript', 'Tailwind CSS'],
     schedule: 'Remote',
-    description: 'Поддержка и развитие пользовательских интерфейсов веб-приложений.',
+    description:
+        'Поддержка и развитие пользовательских интерфейсов веб-приложений.',
   ),
   JobPost(
     id: '5',
@@ -76,7 +78,8 @@ const List<Application> mockApplications = [
     jobTitle: 'Flutter Mobile Intern',
     company: 'Cegeka',
     cvUrl: 'cv_kristina_2026.pdf',
-    message: 'Заинтересована в стажировке по Flutter. Изучаю мобильную разработку.',
+    message:
+        'Заинтересована в стажировке по Flutter. Изучаю мобильную разработку.',
     status: 'просмотрен',
   ),
   Application(
@@ -104,5 +107,13 @@ const UserProfile mockUserProfile = UserProfile(
   email: 'kristina@student.utm.md',
   university: 'Технический Университет Молдовы (UTM)',
   faculty: 'FCIM — Software Engineering',
-  skills: ['C#', '.NET Core', 'Flutter', 'TypeScript', 'Docker', 'PostgreSQL', 'Git'],
+  skills: [
+    'C#',
+    '.NET Core',
+    'Flutter',
+    'TypeScript',
+    'Docker',
+    'PostgreSQL',
+    'Git',
+  ],
 );

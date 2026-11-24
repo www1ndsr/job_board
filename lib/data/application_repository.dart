@@ -1,4 +1,3 @@
-
 import '../models/application.dart';
 import 'result.dart';
 

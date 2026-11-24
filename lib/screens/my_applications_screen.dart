@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -37,20 +36,16 @@ class MyApplicationsScreen extends StatelessWidget {
             tabs: [
               Tab(text: 'Все (${applications.length})'),
               Tab(
-                text: 'На рассмотрении (${applications.where(
-                  (app) => app.status == 'отправлен' ||
-                      app.status == 'просмотрен',
-                ).length})',
+                text:
+                    'На рассмотрении (${applications.where((app) => app.status == 'отправлен' || app.status == 'просмотрен').length})',
               ),
               Tab(
-                text: 'Интервью (${applications.where(
-                  (app) => app.status == 'интервью',
-                ).length})',
+                text:
+                    'Интервью (${applications.where((app) => app.status == 'интервью').length})',
               ),
               Tab(
-                text: 'Архив (${applications.where(
-                  (app) => app.status == 'отказ',
-                ).length})',
+                text:
+                    'Архив (${applications.where((app) => app.status == 'отказ').length})',
               ),
             ],
           ),
@@ -59,16 +54,12 @@ class MyApplicationsScreen extends StatelessWidget {
         body: Builder(
           builder: (context) {
             // Состояние загрузки.
-            if (applicationModel.isLoading &&
-                applications.isEmpty) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
+            if (applicationModel.isLoading && applications.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
             }
 
             // Состояние ошибки.
-            if (applicationModel.error != null &&
-                applications.isEmpty) {
+            if (applicationModel.error != null && applications.isEmpty) {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -113,8 +104,7 @@ class MyApplicationsScreen extends StatelessWidget {
                 _buildApplicationList(
                   applications,
                   (app) =>
-                      app.status == 'отправлен' ||
-                      app.status == 'просмотрен',
+                      app.status == 'отправлен' || app.status == 'просмотрен',
                   theme,
                   scheme,
                 ),
@@ -138,6 +128,64 @@ class MyApplicationsScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _changeStatus(BuildContext context, Application app) async {
+    final newStatus = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Изменить статус'),
+        children: [
+          for (final status in ['отправлен', 'просмотрен', 'интервью', 'отказ'])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(dialogContext, status),
+              child: Text(status),
+            ),
+        ],
+      ),
+    );
+
+    if (newStatus == null) return;
+
+    final error = await context.read<ApplicationModel>().update(
+      app.copyWith(status: newStatus),
+    );
+
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(error ?? 'Статус успешно изменён')));
+  }
+
+  Future<void> _deleteApplication(BuildContext context, Application app) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Удалить отклик?'),
+        content: const Text('Вы действительно хотите удалить этот отклик?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Отмена'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Удалить'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    final error = await context.read<ApplicationModel>().remove(app.id);
+
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(error ?? 'Отклик успешно удалён')));
+  }
+
   // Создание списка откликов с фильтрацией по статусу.
   Widget _buildApplicationList(
     List<Application> applications,
@@ -148,9 +196,7 @@ class MyApplicationsScreen extends StatelessWidget {
     final filteredApplications = applications.where(filter).toList();
 
     if (filteredApplications.isEmpty) {
-      return const Center(
-        child: Text('Откликов пока нет'),
-      );
+      return const Center(child: Text('Откликов пока нет'));
     }
 
     return ListView.separated(
@@ -219,27 +265,34 @@ class MyApplicationsScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
-                            app.company,
-                            style: theme.textTheme.bodyMedium,
-                          ),
+                          Text(app.company, style: theme.textTheme.bodyMedium),
                         ],
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.more_vert_rounded,
-                        size: 20,
-                      ),
-                      onPressed: () {},
+                    PopupMenuButton<String>(
+                      icon: const Icon(Icons.more_vert_rounded, size: 20),
+                      onSelected: (value) {
+                        if (value == 'status') {
+                          _changeStatus(context, app);
+                        } else if (value == 'delete') {
+                          _deleteApplication(context, app);
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        const PopupMenuItem(
+                          value: 'status',
+                          child: Text('Изменить статус'),
+                        ),
+                        const PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Удалить отклик'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Divider(
-                  height: 1,
-                  color: Color(0xFFEDF2F7),
-                ),
+                const Divider(height: 1, color: Color(0xFFEDF2F7)),
                 const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerLeft,

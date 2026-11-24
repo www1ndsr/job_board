@@ -17,10 +17,7 @@ final router = GoRouter(
   initialLocation: '/login',
   routes: [
     // Вход вне Shell (без нижней панели навигации)
-    GoRoute(
-      path: '/login',
-      builder: (context, state) => const AuthScreen(),
-    ),
+    GoRoute(path: '/login', builder: (context, state) => const AuthScreen()),
 
     // Постоянные вкладки (ShellRoute)
     StatefulShellRoute.indexedStack(
@@ -55,9 +52,7 @@ final router = GoRouter(
               builder: (context, state) {
                 final jobId = state.extra as String?;
 
-                return ApplyFormScreen(
-                  jobId: jobId,
-                );
+                return ApplyFormScreen(jobId: jobId);
               },
             ),
           ],

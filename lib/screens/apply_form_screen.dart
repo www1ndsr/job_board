@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,10 +6,7 @@ import '../models/application_model.dart';
 import '../models/job_model.dart';
 
 class ApplyFormScreen extends StatefulWidget {
-  const ApplyFormScreen({
-    super.key,
-    this.jobId,
-  });
+  const ApplyFormScreen({super.key, this.jobId});
 
   final String? jobId;
 
@@ -50,16 +46,11 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
     final jobModel = context.read<JobModel>();
     final applicationModel = context.read<ApplicationModel>();
 
-    final job = _selectedJobId == null
-        ? null
-        : jobModel.byId(_selectedJobId!);
+    final job = _selectedJobId == null ? null : jobModel.byId(_selectedJobId!);
 
     if (job == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Выберите вакансию'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Выберите вакансию')));
       return;
     }
 
@@ -99,7 +90,9 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger.showSnackBar(
       const SnackBar(
         content: Text('Отклик успешно отправлен!'),
         backgroundColor: Colors.green,
@@ -107,15 +100,7 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
       ),
     );
 
-    _formKey.currentState!.reset();
-    _nameController.clear();
-    _emailController.clear();
-    _phoneController.clear();
-    _coverLetterController.clear();
-
-    setState(() {
-      _selectedJobId = null;
-    });
+    Navigator.of(context).pop();
   }
 
   @override
@@ -123,16 +108,13 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
     final theme = Theme.of(context);
     final jobModel = context.watch<JobModel>();
 
-    final availableJobId = jobModel.jobs.any(
-      (job) => job.id == _selectedJobId,
-    )
+    final availableJobId = jobModel.jobs.any((job) => job.id == _selectedJobId)
         ? _selectedJobId
         : null;
+    final hasJobs = jobModel.jobs.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Подача отклика'),
-      ),
+      appBar: AppBar(title: const Text('Подача отклика')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -156,40 +138,61 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
               const SizedBox(height: 24),
 
               // Выбор вакансии.
-              DropdownButtonFormField<String>(
-                value: availableJobId,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: 'Выберите вакансию *',
-                  prefixIcon: const Icon(Icons.work_outline),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                items: jobModel.jobs.map((job) {
-                  return DropdownMenuItem<String>(
-                    value: job.id,
-                    child: Text(
-                      '${job.title} — ${job.company}',
-                      overflow: TextOverflow.ellipsis,
+              // Выбор вакансии.
+              if (jobModel.isLoading && !hasJobs)
+                const Center(child: CircularProgressIndicator())
+              else if (jobModel.error != null && !hasJobs)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Не удалось загрузить вакансии',
+                      style: TextStyle(color: Colors.red[700]),
                     ),
-                  );
-                }).toList(),
-                onChanged: _isSubmitting
-                    ? null
-                    : (value) {
-                        setState(() {
-                          _selectedJobId = value;
-                        });
-                      },
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Выберите вакансию';
-                  }
-                  return null;
-                },
-              ),
-
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => jobModel.load(),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Повторить'),
+                    ),
+                  ],
+                )
+              else if (!hasJobs)
+                const Text('Нет доступных вакансий')
+              else
+                DropdownButtonFormField<String>(
+                  value: availableJobId,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Выберите вакансию *',
+                    prefixIcon: const Icon(Icons.work_outline),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  items: jobModel.jobs.map((job) {
+                    return DropdownMenuItem<String>(
+                      value: job.id,
+                      child: Text(
+                        '${job.title} — ${job.company}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: _isSubmitting
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _selectedJobId = value;
+                          });
+                        },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Выберите вакансию';
+                    }
+                    return null;
+                  },
+                ),
               const SizedBox(height: 16),
 
               TextFormField(

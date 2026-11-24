@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -45,9 +44,7 @@ class JobListScreen extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               'Для студентов FCIM • UTM',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 13,
-              ),
+              style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13),
             ),
           ],
         ),
@@ -78,10 +75,7 @@ class JobListScreen extends StatelessWidget {
             child: TextField(
               decoration: InputDecoration(
                 hintText: 'Поиск по должности, навыкам или компании...',
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  size: 22,
-                ),
+                prefixIcon: const Icon(Icons.search_rounded, size: 22),
                 suffixIcon: Container(
                   margin: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
@@ -107,8 +101,7 @@ class JobListScreen extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: filters.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final isSelected = index == 0;
 
@@ -118,9 +111,7 @@ class JobListScreen extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? scheme.primary
-                        : Colors.white,
+                    color: isSelected ? scheme.primary : Colors.white,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: isSelected
@@ -155,9 +146,7 @@ class JobListScreen extends StatelessWidget {
               builder: (context) {
                 // Состояние загрузки
                 if (jobModel.isLoading && jobModel.jobs.isEmpty) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
+                  return const Center(child: CircularProgressIndicator());
                 }
 
                 // Состояние ошибки
@@ -180,10 +169,7 @@ class JobListScreen extends StatelessWidget {
                             style: theme.textTheme.titleMedium,
                           ),
                           const SizedBox(height: 8),
-                          Text(
-                            jobModel.error!,
-                            textAlign: TextAlign.center,
-                          ),
+                          Text(jobModel.error!, textAlign: TextAlign.center),
                           const SizedBox(height: 16),
                           ElevatedButton.icon(
                             onPressed: () => jobModel.load(),
@@ -198,9 +184,7 @@ class JobListScreen extends StatelessWidget {
 
                 // Успешная загрузка, но список пуст
                 if (jobModel.jobs.isEmpty) {
-                  return const Center(
-                    child: Text('Вакансий пока нет'),
-                  );
+                  return const Center(child: Text('Вакансий пока нет'));
                 }
 
                 // Состояние с данными
@@ -210,8 +194,7 @@ class JobListScreen extends StatelessWidget {
                     vertical: 8,
                   ),
                   itemCount: jobModel.jobs.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: 4),
+                  separatorBuilder: (_, _) => const SizedBox(height: 4),
                   itemBuilder: (context, index) {
                     final job = jobModel.jobs[index];
 

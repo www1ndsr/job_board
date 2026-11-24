@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../data/job_repository.dart';
@@ -24,26 +23,27 @@ class JobModel extends ChangeNotifier {
     }
     return null;
   }
-Future<void> load() async {
-  isLoading = true;
-  error = null;
-  notifyListeners();
 
-  final result = await _repository.fetchAll();
+  Future<void> load() async {
+    isLoading = true;
+    error = null;
+    notifyListeners();
 
-  switch (result) {
-    case Ok(:final value):
-      _jobs = value;
-      error = null;
+    final result = await _repository.fetchAll();
 
-    case Err(:final msg):
-      _jobs = [];
-      error = msg;
+    switch (result) {
+      case Ok(:final value):
+        _jobs = value;
+        error = null;
+
+      case Err(:final msg):
+        _jobs = [];
+        error = msg;
+    }
+
+    isLoading = false;
+    notifyListeners();
   }
-
-  isLoading = false;
-  notifyListeners();
-}
 
   Future<String?> add(JobPost job) async {
     switch (await _repository.create(job)) {
