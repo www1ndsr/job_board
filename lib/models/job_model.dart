@@ -24,25 +24,26 @@ class JobModel extends ChangeNotifier {
     }
     return null;
   }
+Future<void> load() async {
+  isLoading = true;
+  error = null;
+  notifyListeners();
 
-  Future<void> load() async {
-    isLoading = true;
-    error = null;
-    notifyListeners();
+  final result = await _repository.fetchAll();
 
-    final result = await _repository.fetchAll();
+  switch (result) {
+    case Ok(:final value):
+      _jobs = value;
+      error = null;
 
-    switch (result) {
-      case Ok(:final value):
-        _jobs = value;
-        error = null;
-      case Err(:final msg):
-        error = msg;
-    }
-
-    isLoading = false;
-    notifyListeners();
+    case Err(:final msg):
+      _jobs = [];
+      error = msg;
   }
+
+  isLoading = false;
+  notifyListeners();
+}
 
   Future<String?> add(JobPost job) async {
     switch (await _repository.create(job)) {

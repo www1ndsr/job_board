@@ -1,8 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-class ProfileScreen extends StatelessWidget {
+import '../data/mock_job_repository.dart';
+import '../data/mock_application_repository.dart';
+
+import '../models/job_model.dart';
+import '../models/application_model.dart';
+
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _simulateError = false;
 // Метод подтверждения выхода из аккаунта
   Future<void> _logout(BuildContext context) async {
     final ok = await showDialog<bool>(
@@ -167,6 +181,39 @@ class ProfileScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
+                      // Переключатель симуляции сетевой ошибки.
+            Card(
+              child: SwitchListTile(
+                secondary: const Icon(
+                  Icons.wifi_off_rounded,
+                  color: Colors.red,
+                ),
+                title: const Text(
+                  'Симулировать сбой сети',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  _simulateError
+                      ? 'Сбой сети включён'
+                      : 'Работа в обычном режиме',
+                ),
+                value: _simulateError,
+                onChanged: (value) {
+                  setState(() {
+                    _simulateError = value;
+                  });
+
+                  context.read<MockJobRepository>().simulateError = value;
+                  context.read<MockApplicationRepository>().simulateError = value;
+
+                  // Повторно загружаем данные для проверки ошибки.
+                  context.read<JobModel>().load();
+                  context.read<ApplicationModel>().load();
+                },
+              ),
+            ),
+
+            const SizedBox(height: 20),
             // Список пунктов меню настроек
             Card(
               child: Column(

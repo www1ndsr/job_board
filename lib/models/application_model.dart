@@ -27,23 +27,24 @@ class ApplicationModel extends ChangeNotifier {
   }
 
   Future<void> load() async {
-    isLoading = true;
-    error = null;
-    notifyListeners();
+  isLoading = true;
+  error = null;
+  notifyListeners();
 
-    final result = await _repository.fetchAll();
+  final result = await _repository.fetchAll();
 
-    switch (result) {
-      case Ok(:final value):
-        _applications = value;
-        error = null;
-      case Err(:final msg):
-        error = msg;
-    }
-
-    isLoading = false;
-    notifyListeners();
+  switch (result) {
+    case Ok(:final value):
+      _applications = value;
+      error = null;
+    case Err(:final msg):
+      _applications = [];
+      error = msg;
   }
+
+  isLoading = false;
+  notifyListeners();
+}
 
   Future<String?> add(Application application) async {
     switch (await _repository.create(application)) {

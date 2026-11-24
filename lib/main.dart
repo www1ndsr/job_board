@@ -32,29 +32,39 @@ class JobBoardApp extends StatelessWidget {
     const bgLight = Color(0xFFF7F9FC);
 
     return MultiProvider(
-  providers: [
-    // Репозиторий вакансий
-    Provider<JobRepository>(
-      create: (_) => MockJobRepository(),
-    ),
+    providers: [
+      // Mock-репозиторий вакансий
+      Provider<MockJobRepository>(
+        create: (_) => MockJobRepository(),
+      ),
 
-    // Репозиторий откликов
-    Provider<ApplicationRepository>(
-      create: (_) => MockApplicationRepository(),
-    ),
+      // Доступ к тому же репозиторию через интерфейс
+      Provider<JobRepository>(
+        create: (context) => context.read<MockJobRepository>(),
+      ),
 
-    // Общее состояние вакансий
-    ChangeNotifierProvider<JobModel>(
-      create: (context) =>
-          JobModel(context.read<JobRepository>())..load(),
-    ),
+      // Mock-репозиторий откликов
+      Provider<MockApplicationRepository>(
+        create: (_) => MockApplicationRepository(),
+      ),
 
-    // Общее состояние откликов
-    ChangeNotifierProvider<ApplicationModel>(
-      create: (context) =>
-          ApplicationModel(context.read<ApplicationRepository>())..load(),
-    ),
-  ],
+      // Доступ к тому же репозиторию через интерфейс
+      Provider<ApplicationRepository>(
+        create: (context) => context.read<MockApplicationRepository>(),
+      ),
+
+      // Общее состояние вакансий
+      ChangeNotifierProvider<JobModel>(
+        create: (context) =>
+            JobModel(context.read<JobRepository>())..load(),
+      ),
+
+      // Общее состояние откликов
+      ChangeNotifierProvider<ApplicationModel>(
+        create: (context) =>
+            ApplicationModel(context.read<ApplicationRepository>())..load(),
+      ),
+    ],
   child: MaterialApp.router(
       title: 'JobBoard FCIM',
       debugShowCheckedModeBanner: false,
