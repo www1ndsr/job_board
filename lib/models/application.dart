@@ -16,4 +16,16 @@ class Application {
     required this.message,
     required this.status,
   });
+
+  Application copyWith({String? id}) {
+  return Application(
+    id: id ?? this.id,
+    jobPostId: jobPostId,
+    jobTitle: jobTitle,
+    company: company,
+    cvUrl: cvUrl,
+    message: message,
+    status: status,
+  );
+}
 }
