@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
-import '../widgets/job_card.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
+import '../models/job_model.dart';
+import '../widgets/job_card.dart';
 
 class JobListScreen extends StatelessWidget {
   const JobListScreen({super.key});
@@ -12,7 +14,9 @@ class JobListScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    // Список популярных фильтров для IT-студентов
+    // Получаем модель состояния через Provider.
+    final jobModel = context.watch<JobModel>();
+
     final filters = [
       'Все',
       'Part-time',
@@ -68,7 +72,7 @@ class JobListScreen extends StatelessWidget {
         children: [
           const SizedBox(height: 8),
 
-          // 1. Поле поиска
+          // Поле поиска
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: TextField(
@@ -96,7 +100,7 @@ class JobListScreen extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          // 2. Горизонтальный список фильтров
+          // Горизонтальный список фильтров
           SizedBox(
             height: 38,
             child: ListView.separated(
@@ -145,22 +149,77 @@ class JobListScreen extends StatelessWidget {
 
           const SizedBox(height: 12),
 
-          // 3. Список вакансий
+          // Список вакансий с обработкой состояний
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 8,
-              ),
-              itemCount: mockJobPosts.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: 4),
-              itemBuilder: (context, index) {
-                final job = mockJobPosts[index];
+            child: Builder(
+              builder: (context) {
+                // Состояние загрузки
+                if (jobModel.isLoading && jobModel.jobs.isEmpty) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
 
-                return JobCard(
-                  job: job,
-                  onTap: () => context.push('/jobs/${job.id}'),
+                // Состояние ошибки
+                if (jobModel.error != null && jobModel.jobs.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 48,
+                            color: Colors.red,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Не удалось загрузить вакансии',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            jobModel.error!,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton.icon(
+                            onPressed: () => jobModel.load(),
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Повторить'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                // Успешная загрузка, но список пуст
+                if (jobModel.jobs.isEmpty) {
+                  return const Center(
+                    child: Text('Вакансий пока нет'),
+                  );
+                }
+
+                // Состояние с данными
+                return ListView.separated(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  itemCount: jobModel.jobs.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: 4),
+                  itemBuilder: (context, index) {
+                    final job = jobModel.jobs[index];
+
+                    return JobCard(
+                      job: job,
+                      onTap: () => context.push('/jobs/${job.id}'),
+                    );
+                  },
                 );
               },
             ),
