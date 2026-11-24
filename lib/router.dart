@@ -52,7 +52,13 @@ final router = GoRouter(
           routes: [
             GoRoute(
               path: '/apply',
-              builder: (context, state) => const ApplyFormScreen(),
+              builder: (context, state) {
+                final jobId = state.extra as String?;
+
+                return ApplyFormScreen(
+                  jobId: jobId,
+                );
+              },
             ),
           ],
         ),

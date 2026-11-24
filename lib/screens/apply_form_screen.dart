@@ -1,7 +1,18 @@
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../models/application.dart';
+import '../models/application_model.dart';
+import '../models/job_model.dart';
 
 class ApplyFormScreen extends StatefulWidget {
-  const ApplyFormScreen({super.key});
+  const ApplyFormScreen({
+    super.key,
+    this.jobId,
+  });
+
+  final String? jobId;
 
   @override
   State<ApplyFormScreen> createState() => _ApplyFormScreenState();
@@ -15,6 +26,15 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
   final _phoneController = TextEditingController();
   final _coverLetterController = TextEditingController();
 
+  String? _selectedJobId;
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedJobId = widget.jobId;
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -24,29 +44,90 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
     super.dispose();
   }
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
 
-    // Показываем SnackBar с подтверждением отправки
+    final jobModel = context.read<JobModel>();
+    final applicationModel = context.read<ApplicationModel>();
+
+    final job = _selectedJobId == null
+        ? null
+        : jobModel.byId(_selectedJobId!);
+
+    if (job == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Выберите вакансию'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    final application = Application(
+      id: '',
+      jobPostId: job.id,
+      jobTitle: job.title,
+      company: job.company,
+      cvUrl: '',
+      message: _coverLetterController.text.trim(),
+      status: 'отправлен',
+      applicantName: _nameController.text.trim(),
+      applicantEmail: _emailController.text.trim(),
+      applicantPhone: _phoneController.text.trim(),
+    );
+
+    final error = await applicationModel.add(application);
+
+    if (!mounted) return;
+
+    setState(() {
+      _isSubmitting = false;
+    });
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red[700],
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Отклик для ${_nameController.text.trim()} успешно отправлен!'),
-        backgroundColor: Colors.green[700],
+      const SnackBar(
+        content: Text('Отклик успешно отправлен!'),
+        backgroundColor: Colors.green,
         behavior: SnackBarBehavior.floating,
       ),
     );
 
-    // Очищаем форму после успешной отправки
     _formKey.currentState!.reset();
     _nameController.clear();
     _emailController.clear();
     _phoneController.clear();
     _coverLetterController.clear();
+
+    setState(() {
+      _selectedJobId = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final jobModel = context.watch<JobModel>();
+
+    final availableJobId = jobModel.jobs.any(
+      (job) => job.id == _selectedJobId,
+    )
+        ? _selectedJobId
+        : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -67,14 +148,50 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Работодатель получит ваши данные и прикрепленное резюме из профиля.',
+                'Укажите вакансию и заполните свои контактные данные.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: Colors.grey[600],
                 ),
               ),
               const SizedBox(height: 24),
 
-              // Имя и Фамилия
+              // Выбор вакансии.
+              DropdownButtonFormField<String>(
+                value: availableJobId,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'Выберите вакансию *',
+                  prefixIcon: const Icon(Icons.work_outline),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                items: jobModel.jobs.map((job) {
+                  return DropdownMenuItem<String>(
+                    value: job.id,
+                    child: Text(
+                      '${job.title} — ${job.company}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }).toList(),
+                onChanged: _isSubmitting
+                    ? null
+                    : (value) {
+                        setState(() {
+                          _selectedJobId = value;
+                        });
+                      },
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Выберите вакансию';
+                  }
+                  return null;
+                },
+              ),
+
+              const SizedBox(height: 16),
+
               TextFormField(
                 controller: _nameController,
                 textInputAction: TextInputAction.next,
@@ -94,7 +211,6 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Контактный Email
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -111,14 +227,13 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
                     return 'Введите email';
                   }
                   if (!value.contains('@')) {
-                    return 'Введите корректный email с символом @';
+                    return 'Введите корректный email';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 16),
 
-              // Телефон
               TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
@@ -142,7 +257,6 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Сопроводительное письмо
               TextFormField(
                 controller: _coverLetterController,
                 maxLines: 4,
@@ -159,26 +273,37 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Напишите краткое сопроводительное письмо';
+                    return 'Напишите сопроводительное письмо';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 24),
 
-              // Кнопка отправки
               FilledButton.icon(
-                onPressed: _submitForm,
+                onPressed: _isSubmitting ? null : _submitForm,
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                icon: const Icon(Icons.send_rounded),
-                label: const Text(
-                  'Отправить отклик',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                icon: _isSubmitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.send_rounded),
+                label: Text(
+                  _isSubmitting ? 'Отправка...' : 'Отправить отклик',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],

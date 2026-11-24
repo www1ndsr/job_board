@@ -83,4 +83,3 @@ class ApplicationModel extends ChangeNotifier {
     }
   }
 }
-  

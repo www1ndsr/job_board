@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../models/job_model.dart';
 
+import 'package:go_router/go_router.dart';
+
 class JobDetailScreen extends StatelessWidget {
   const JobDetailScreen({super.key, required this.jobId});
 
@@ -220,11 +222,15 @@ class JobDetailScreen extends StatelessWidget {
 
             // Кнопка отклика.
             FilledButton.icon(
-              onPressed: () {},
+              onPressed: () {
+                context.push(
+                  '/apply',
+                  extra: job.id,
+                );
+              },
               icon: const Icon(Icons.send_rounded, size: 18),
               label: const Text('Откликнуться на вакансию'),
-            ),
-            const SizedBox(height: 20),
+            )
           ],
         ),
       ),
