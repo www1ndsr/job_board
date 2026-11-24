@@ -1,21 +1,90 @@
+
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
+import 'package:provider/provider.dart';
+
+import '../models/job_model.dart';
 
 class JobDetailScreen extends StatelessWidget {
   const JobDetailScreen({super.key, required this.jobId});
-    final String jobId;
+
+  final String jobId;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    
-    final job = mockJobPosts.firstWhere(
-      (j) => j.id == jobId,
-      orElse: () => mockJobPosts.first,
-    );
 
+    // Получаем состояние вакансий через Provider.
+    final jobModel = context.watch<JobModel>();
 
+    // Ищем нужную вакансию по ID.
+    final job = jobModel.byId(jobId);
+
+    // Состояние загрузки.
+    if (jobModel.isLoading && jobModel.jobs.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Детали вакансии'),
+        ),
+        body: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    // Состояние ошибки.
+    if (jobModel.error != null && jobModel.jobs.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Детали вакансии'),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.error_outline,
+                  size: 48,
+                  color: Colors.red,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Не удалось загрузить вакансию',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  jobModel.error!,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: () => jobModel.load(),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Повторить'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Вакансия с таким ID не найдена.
+    if (job == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Детали вакансии'),
+        ),
+        body: const Center(
+          child: Text('Вакансия не найдена'),
+        ),
+      );
+    }
+
+    // Основной экран с информацией о вакансии.
     return Scaffold(
       appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
@@ -38,7 +107,7 @@ class JobDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Шапка компании и должности
+            // Шапка компании и должности.
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),
@@ -72,7 +141,10 @@ class JobDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: scheme.primary.withAlpha(15),
                         borderRadius: BorderRadius.circular(20),
@@ -93,7 +165,7 @@ class JobDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // Стек технологий
+            // Стек технологий.
             Text(
               'Стек технологий',
               style: theme.textTheme.titleMedium?.copyWith(
@@ -118,7 +190,7 @@ class JobDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // Описание вакансии
+            // Описание вакансии.
             Text(
               'Описание и требования',
               style: theme.textTheme.titleMedium?.copyWith(
@@ -138,12 +210,15 @@ class JobDetailScreen extends StatelessWidget {
               '• Понимание базовых принципов OOP и Clean Code\n'
               '• Готовность уделять от 20 часов в неделю\n'
               '• Желание развиваться в команде под руководством ментора',
-              style: TextStyle(height: 1.6, color: Color(0xFF4A5568)),
+              style: TextStyle(
+                height: 1.6,
+                color: Color(0xFF4A5568),
+              ),
             ),
 
             const SizedBox(height: 32),
 
-            // Главная кнопка Откликнуться
+            // Кнопка отклика.
             FilledButton.icon(
               onPressed: () {},
               icon: const Icon(Icons.send_rounded, size: 18),
