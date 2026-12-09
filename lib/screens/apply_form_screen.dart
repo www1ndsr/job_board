@@ -1,231 +1,361 @@
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:provider/provider.dart';
+
+import '../data/file_api.dart';
+import '../data/result.dart';
+import '../models/application.dart';
+import '../models/application_model.dart';
+import '../models/job_model.dart';
 
 class ApplyFormScreen extends StatefulWidget {
-  const ApplyFormScreen({super.key});
+  const ApplyFormScreen({super.key, this.jobId});
+
+  final String? jobId;
 
   @override
   State<ApplyFormScreen> createState() => _ApplyFormScreenState();
 }
 
 class _ApplyFormScreenState extends State<ApplyFormScreen> {
-  bool _isStudentUtm = true;
-  bool _readyForTask = true;
-  String? _selectedFileName;
+  final _formKey = GlobalKey<FormState>();
+
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _coverLetterController = TextEditingController();
+
+  String? _selectedJobId;
+  PlatformFile? _selectedCv;
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedJobId = widget.jobId;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _coverLetterController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitForm() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (_selectedCv == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Прикрепите PDF-резюме')));
+      return;
+    }
+
+    final jobModel = context.read<JobModel>();
+    final applicationModel = context.read<ApplicationModel>();
+
+    final job = _selectedJobId == null ? null : jobModel.byId(_selectedJobId!);
+
+    if (job == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Выберите вакансию')));
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    final upload = await context.read<FileApi>().uploadPdf(_selectedCv!);
+    if (!mounted) return;
+    if (upload case Err(:final msg)) {
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return;
+    }
+    final cvUrl = (upload as Ok<String>).value;
+    final application = Application(
+      id: '',
+      jobPostId: job.id,
+      jobTitle: job.title,
+      company: job.company,
+      cvUrl: cvUrl,
+      message: _coverLetterController.text.trim(),
+      status: 'отправлен',
+      applicantName: _nameController.text.trim(),
+      applicantEmail: _emailController.text.trim(),
+      applicantPhone: _phoneController.text.trim(),
+    );
+
+    final error = await applicationModel.add(application);
+
+    if (!mounted) return;
+
+    setState(() {
+      _isSubmitting = false;
+    });
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red[700],
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Отклик успешно отправлен!'),
+        backgroundColor: Colors.green,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+
+    Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final jobModel = context.watch<JobModel>();
+
+    final availableJobId = jobModel.jobs.any((job) => job.id == _selectedJobId)
+        ? _selectedJobId
+        : null;
+    final hasJobs = jobModel.jobs.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        elevation: 0,
-        title: const Text('Отклик на вакансию'),
-      ),
+      appBar: AppBar(title: const Text('Подача отклика')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Карточка выбранной вакансии
-            Card(
-              color: scheme.primary.withAlpha(10),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: scheme.primary,
-                      child: const Icon(Icons.work_rounded, color: Colors.white, size: 20),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Junior .NET / C# Developer',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Endava • Part-time',
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Заполните анкету для отклика',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            ),
-
-            const SizedBox(height: 24),
-
-            Text(
-              'Личные данные',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Поле: Имя и Фамилия
-            const TextField(
-              decoration: InputDecoration(
-                labelText: 'Имя и Фамилия',
-                hintText: 'Кристина Перепелюк',
-                prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
-              ),
-            ),
-
-            const SizedBox(height: 14),
-
-            // Поле: Email
-            const TextField(
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: 'Email',
-                hintText: 'student@fcim.utm.md',
-                prefixIcon: Icon(Icons.email_outlined, size: 20),
-              ),
-            ),
-
-            const SizedBox(height: 14),
-
-            // Поле: Телефон
-            const TextField(
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                labelText: 'Телефон',
-                hintText: '+373 60 000 000',
-                prefixIcon: Icon(Icons.phone_outlined, size: 20),
-              ),
-            ),
-
-            const SizedBox(height: 14),
-
-            // Поле: Ссылка на GitHub / Портфолио
-            const TextField(
-              decoration: InputDecoration(
-                labelText: 'Ссылка на GitHub / LinkedIn',
-                hintText: 'https://github.com/username',
-                prefixIcon: Icon(Icons.link_rounded, size: 20),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            Text(
-              'Резюме и сопроводительное письмо',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Блок загрузки файла CV
-            InkWell(
-              onTap: () {
-                setState(() {
-                  _selectedFileName = 'CV_Kristina_Perepeliuc.pdf';
-                });
-              },
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: _selectedFileName != null ? scheme.primary : const Color(0xFFE2E8F0),
-                    width: _selectedFileName != null ? 1.5 : 1.0,
-                  ),
+              const SizedBox(height: 8),
+              Text(
+                'Укажите вакансию и заполните свои контактные данные.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.grey[600],
                 ),
-                child: Column(
+              ),
+              const SizedBox(height: 24),
+
+              // Выбор вакансии.
+              // Выбор вакансии.
+              if (jobModel.isLoading && !hasJobs)
+                const Center(child: CircularProgressIndicator())
+              else if (jobModel.error != null && !hasJobs)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      _selectedFileName != null ? Icons.check_circle_rounded : Icons.cloud_upload_outlined,
-                      size: 36,
-                      color: _selectedFileName != null ? scheme.primary : const Color(0xFF94A3B8),
+                    Text(
+                      'Не удалось загрузить вакансии',
+                      style: TextStyle(color: Colors.red[700]),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      _selectedFileName ?? 'Загрузить файл резюме (PDF)',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: _selectedFileName != null ? scheme.primary : const Color(0xFF4A5568),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _selectedFileName != null ? 'Нажмите, чтобы заменить' : 'Максимальный размер: 10 МБ',
-                      style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => jobModel.load(),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Повторить'),
                     ),
                   ],
+                )
+              else if (!hasJobs)
+                const Text('Нет доступных вакансий')
+              else
+                DropdownButtonFormField<String>(
+                  value: availableJobId,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Выберите вакансию *',
+                    prefixIcon: const Icon(Icons.work_outline),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  items: jobModel.jobs.map((job) {
+                    return DropdownMenuItem<String>(
+                      value: job.id,
+                      child: Text(
+                        '${job.title} — ${job.company}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: _isSubmitting
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _selectedJobId = value;
+                          });
+                        },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Выберите вакансию';
+                    }
+                    return null;
+                  },
+                ),
+              const SizedBox(height: 16),
+
+              OutlinedButton.icon(
+                onPressed: _isSubmitting ? null : _pickCv,
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: Text(_selectedCv?.name ?? 'Прикрепить PDF-резюме *'),
+              ),
+              const SizedBox(height: 16),
+
+              TextFormField(
+                controller: _nameController,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: 'Имя и Фамилия *',
+                  prefixIcon: const Icon(Icons.person_outline_rounded),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Укажите ваше имя и фамилию';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: 'Контактный Email *',
+                  prefixIcon: const Icon(Icons.email_outlined),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Введите email';
+                  }
+                  if (!value.contains('@')) {
+                    return 'Введите корректный email';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              TextFormField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: 'Номер телефона *',
+                  prefixIcon: const Icon(Icons.phone_outlined),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Введите номер телефона';
+                  }
+                  if (value.trim().length < 8) {
+                    return 'Номер телефона слишком короткий';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              TextFormField(
+                controller: _coverLetterController,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  labelText: 'Сопроводительное письмо *',
+                  alignLabelWithHint: true,
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.only(bottom: 60),
+                    child: Icon(Icons.description_outlined),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Напишите сопроводительное письмо';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 24),
+
+              FilledButton.icon(
+                onPressed: _isSubmitting ? null : _submitForm,
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                icon: _isSubmitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.send_rounded),
+                label: Text(
+                  _isSubmitting ? 'Отправка...' : 'Отправить отклик',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-            ),
-
-            const SizedBox(height: 14),
-
-            // Поле: Сопроводительное письмо
-            const TextField(
-              maxLines: 4,
-              decoration: InputDecoration(
-                hintText: 'Напишите кратко, почему вы заинтересованы в этой позиции...',
-                alignLabelWithHint: true,
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Чекбоксы / Свитчи
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              value: _isStudentUtm,
-              title: const Text('Я являюсь студентом FCIM / UTM'),
-              activeThumbColor: scheme.primary,
-              onChanged: (val) {
-                setState(() => _isStudentUtm = val);
-              },
-            ),
-
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              value: _readyForTask,
-              title: const Text('Готов(а) к выполнению тестового задания'),
-              activeThumbColor: scheme.primary,
-              onChanged: (val) {
-                setState(() => _readyForTask = val);
-              },
-            ),
-
-            const SizedBox(height: 28),
-
-            // Кнопка отправки
-            FilledButton.icon(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Отклик успешно отправлен!'),
-                    backgroundColor: Colors.green,
-                  ),
-                );
-              },
-              icon: const Icon(Icons.send_rounded, size: 18),
-              label: const Text('Отправить отклик'),
-            ),
-
-            const SizedBox(height: 24),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  Future<void> _pickCv() async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf'],
+    );
+    if (!mounted || files.isEmpty) return;
+    final file = files.single;
+    final size = await file.length();
+    if (!mounted) return;
+    if (size == null || size > 5 * 1024 * 1024) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('PDF должен быть не больше 5 МБ')),
+      );
+      return;
+    }
+    setState(() => _selectedCv = file);
   }
 }

@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
+
+import '../models/job_post.dart';
 
 class JobCard extends StatelessWidget {
   final JobPost job;
   final VoidCallback? onTap;
 
-  const JobCard({
-    super.key,
-    required this.job,
-    this.onTap,
-  });
+  const JobCard({super.key, required this.job, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -35,9 +32,8 @@ class JobCard extends StatelessWidget {
         ),
         title: Text(
           job.title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,7 +49,10 @@ class JobCard extends StatelessWidget {
               runSpacing: 4,
               children: job.techStack.map((tech) {
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: scheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(6),
@@ -72,10 +71,8 @@ class JobCard extends StatelessWidget {
         ),
         trailing: Text(
           job.salaryRange,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: scheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: scheme.primary, fontWeight: FontWeight.bold),
         ),
       ),
     );

@@ -1,7 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-class ProfileScreen extends StatelessWidget {
+import '../data/auth_api.dart';
+
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  // Метод подтверждения выхода из аккаунта
+  Future<void> _logout(BuildContext context) async {
+    final auth = context.read<AuthApi>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('Выйти из аккаунта?'),
+        content: const Text('Вы действительно хотите завершить сеанс?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogCtx, true),
+            child: const Text('Да, выйти'),
+          ),
+        ],
+      ),
+    );
+
+    if (ok == true && context.mounted) {
+      await auth.logout();
+      if (context.mounted) context.go('/login'); // Очистка стека навигации
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +111,10 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: scheme.primary.withAlpha(15),
                         borderRadius: BorderRadius.circular(20),
@@ -126,9 +165,18 @@ class ProfileScreen extends StatelessWidget {
                           color: scheme.primary.withAlpha(15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(Icons.picture_as_pdf_rounded, color: scheme.primary),
+                        child: Icon(
+                          Icons.picture_as_pdf_rounded,
+                          color: scheme.primary,
+                        ),
                       ),
-                      title: const Text('CV_Kristina_Perepeliuc.pdf', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      title: const Text(
+                        'CV_Kristina_Perepeliuc.pdf',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
                       subtitle: const Text('Обновлено 2 дня назад • 1.2 MB'),
                       trailing: IconButton(
                         icon: const Icon(Icons.download_rounded),
@@ -152,21 +200,36 @@ class ProfileScreen extends StatelessWidget {
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {},
                   ),
-                  const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFEDF2F7)),
+                  const Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: Color(0xFFEDF2F7),
+                  ),
                   ListTile(
                     leading: const Icon(Icons.notifications_none_rounded),
                     title: const Text('Уведомления о вакансиях'),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {},
                   ),
-                  const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFEDF2F7)),
+                  const Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: Color(0xFFEDF2F7),
+                  ),
                   ListTile(
                     leading: const Icon(Icons.school_outlined),
                     title: const Text('Данные университета FCIM'),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {},
                   ),
-                  const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFEDF2F7)),
+                  const Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: Color(0xFFEDF2F7),
+                  ),
                   ListTile(
                     leading: const Icon(Icons.help_outline_rounded),
                     title: const Text('Помощь и поддержка'),
@@ -181,7 +244,7 @@ class ProfileScreen extends StatelessWidget {
 
             // Кнопка Выхода
             OutlinedButton.icon(
-              onPressed: () {},
+              onPressed: () => _logout(context),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),
                 side: const BorderSide(color: Color(0xFFEF4444)),
@@ -189,10 +252,17 @@ class ProfileScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(28),
                 ),
               ),
-              icon: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 18),
+              icon: const Icon(
+                Icons.logout_rounded,
+                color: Color(0xFFEF4444),
+                size: 18,
+              ),
               label: const Text(
                 'Выйти из аккаунта',
-                style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: Color(0xFFEF4444),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
 
