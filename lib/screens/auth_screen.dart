@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../data/auth_api.dart';
+import '../data/result.dart';
+import '../models/application_model.dart';
+import '../models/job_model.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -12,19 +18,45 @@ class _AuthScreenState extends State<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _nameController = TextEditingController();
+  bool _isRegister = false;
+  bool _busy = false;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _nameController.dispose();
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-
-    // Успешный вход: используем context.go, чтобы логин ушел из стека навигации
-    context.go('/jobs');
+    setState(() => _busy = true);
+    final auth = context.read<AuthApi>();
+    final result = _isRegister
+        ? await auth.register(
+            _emailController.text.trim(),
+            _passwordController.text,
+            _nameController.text.trim(),
+          )
+        : await auth.login(
+            _emailController.text.trim(),
+            _passwordController.text,
+          );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (result) {
+      case Ok<void>():
+        final jobs = context.read<JobModel>();
+        final applications = context.read<ApplicationModel>();
+        await jobs.load();
+        await applications.load();
+        if (mounted) context.go('/jobs');
+      case Err(:final msg):
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   @override
@@ -67,13 +99,32 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   const SizedBox(height: 36),
 
+                  if (_isRegister) ...[
+                    TextFormField(
+                      controller: _nameController,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: 'Имя',
+                        prefixIcon: const Icon(Icons.person_outline),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? 'Укажите имя'
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
                   // Поле Email
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
-                      labelText: 'Университетский Email',
+                      labelText: 'Email',
                       hintText: 'kristina.perepeliuc@isa.utm.md',
                       prefixIcon: const Icon(Icons.email_outlined),
                       border: OutlineInputBorder(
@@ -118,19 +169,31 @@ class _AuthScreenState extends State<AuthScreen> {
 
                   // Кнопка входа
                   FilledButton(
-                    onPressed: _submit,
+                    onPressed: _busy ? null : _submit,
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    child: const Text(
-                      'Войти',
+                    child: Text(
+                      _busy
+                          ? 'Подождите...'
+                          : (_isRegister ? 'Зарегистрироваться' : 'Войти'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _busy
+                        ? null
+                        : () => setState(() => _isRegister = !_isRegister),
+                    child: Text(
+                      _isRegister
+                          ? 'Уже есть аккаунт? Войти'
+                          : 'Создать аккаунт',
                     ),
                   ),
                 ],

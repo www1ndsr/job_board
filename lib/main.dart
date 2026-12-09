@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 
+import 'data/auth_api.dart';
+import 'data/token_store.dart';
 import 'data/job_repository.dart';
 import 'data/application_repository.dart';
-import 'data/mock_job_repository.dart';
-import 'data/mock_application_repository.dart';
+import 'data/http_job_repository.dart';
+import 'data/http_application_repository.dart';
+import 'data/file_api.dart';
 
 import 'models/job_model.dart';
 import 'models/application_model.dart';
@@ -19,12 +23,29 @@ import 'screens/profile_screen.dart';
 
 import 'router.dart';
 
-void main() {
-  runApp(const JobBoardApp());
+const _configuredApiBase = String.fromEnvironment('API_BASE_URL');
+
+String get apiBaseUrl {
+  if (_configuredApiBase.isNotEmpty) return _configuredApiBase;
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    return 'http://10.0.2.2:8080';
+  }
+  return 'http://localhost:8080';
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final tokens = TokenStore();
+  final loggedIn = await tokens.read() != null;
+  router = createRouter(loggedIn: loggedIn);
+  runApp(JobBoardApp(tokens: tokens, loggedIn: loggedIn));
 }
 
 class JobBoardApp extends StatelessWidget {
-  const JobBoardApp({super.key});
+  const JobBoardApp({super.key, required this.tokens, required this.loggedIn});
+
+  final TokenStore tokens;
+  final bool loggedIn;
 
   @override
   Widget build(BuildContext context) {
@@ -33,33 +54,41 @@ class JobBoardApp extends StatelessWidget {
 
     return MultiProvider(
       providers: [
-        // Mock-репозиторий вакансий
-        Provider<MockJobRepository>(create: (_) => MockJobRepository()),
-
-        // Доступ к тому же репозиторию через интерфейс
+        Provider<TokenStore>.value(value: tokens),
+        Provider<AuthApi>(create: (_) => AuthApi(apiBaseUrl, tokens)),
+        Provider<FileApi>(
+          create: (_) => FileApi(
+            apiBaseUrl,
+            tokens,
+            onUnauthorized: () => router.go('/login'),
+          ),
+        ),
         Provider<JobRepository>(
-          create: (context) => context.read<MockJobRepository>(),
+          create: (_) => HttpJobRepository(
+            apiBaseUrl,
+            tokens,
+            onUnauthorized: () => router.go('/login'),
+          ),
         ),
-
-        // Mock-репозиторий откликов
-        Provider<MockApplicationRepository>(
-          create: (_) => MockApplicationRepository(),
-        ),
-
-        // Доступ к тому же репозиторию через интерфейс
         Provider<ApplicationRepository>(
-          create: (context) => context.read<MockApplicationRepository>(),
+          create: (_) => HttpApplicationRepository(
+            apiBaseUrl,
+            tokens,
+            onUnauthorized: () => router.go('/login'),
+          ),
         ),
 
         // Общее состояние вакансий
         ChangeNotifierProvider<JobModel>(
-          create: (context) => JobModel(context.read<JobRepository>())..load(),
+          create: (context) =>
+              JobModel(context.read<JobRepository>())..loadIf(loggedIn),
         ),
 
         // Общее состояние откликов
         ChangeNotifierProvider<ApplicationModel>(
           create: (context) =>
-              ApplicationModel(context.read<ApplicationRepository>())..load(),
+              ApplicationModel(context.read<ApplicationRepository>())
+                ..loadIf(loggedIn),
         ),
       ],
       child: MaterialApp.router(

@@ -12,9 +12,11 @@ import 'widgets/app_shell.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
-final router = GoRouter(
+late final GoRouter router;
+
+GoRouter createRouter({required bool loggedIn}) => GoRouter(
   navigatorKey: _rootNavigatorKey,
-  initialLocation: '/login',
+  initialLocation: loggedIn ? '/jobs' : '/login',
   routes: [
     // Вход вне Shell (без нижней панели навигации)
     GoRoute(path: '/login', builder: (context, state) => const AuthScreen()),

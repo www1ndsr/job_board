@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../data/file_api.dart';
+import '../data/result.dart';
 import '../models/application.dart';
 import '../models/application_model.dart';
 import '../models/job_model.dart';
@@ -23,6 +26,7 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
   final _coverLetterController = TextEditingController();
 
   String? _selectedJobId;
+  PlatformFile? _selectedCv;
   bool _isSubmitting = false;
 
   @override
@@ -43,6 +47,12 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
   Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
 
+    if (_selectedCv == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Прикрепите PDF-резюме')));
+      return;
+    }
+
     final jobModel = context.read<JobModel>();
     final applicationModel = context.read<ApplicationModel>();
 
@@ -58,12 +68,20 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
       _isSubmitting = true;
     });
 
+    final upload = await context.read<FileApi>().uploadPdf(_selectedCv!);
+    if (!mounted) return;
+    if (upload case Err(:final msg)) {
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return;
+    }
+    final cvUrl = (upload as Ok<String>).value;
     final application = Application(
       id: '',
       jobPostId: job.id,
       jobTitle: job.title,
       company: job.company,
-      cvUrl: '',
+      cvUrl: cvUrl,
       message: _coverLetterController.text.trim(),
       status: 'отправлен',
       applicantName: _nameController.text.trim(),
@@ -195,6 +213,13 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
                 ),
               const SizedBox(height: 16),
 
+              OutlinedButton.icon(
+                onPressed: _isSubmitting ? null : _pickCv,
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: Text(_selectedCv?.name ?? 'Прикрепить PDF-резюме *'),
+              ),
+              const SizedBox(height: 16),
+
               TextFormField(
                 controller: _nameController,
                 textInputAction: TextInputAction.next,
@@ -314,5 +339,23 @@ class _ApplyFormScreenState extends State<ApplyFormScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _pickCv() async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf'],
+    );
+    if (!mounted || files.isEmpty) return;
+    final file = files.single;
+    final size = await file.length();
+    if (!mounted) return;
+    if (size == null || size > 5 * 1024 * 1024) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('PDF должен быть не больше 5 МБ')),
+      );
+      return;
+    }
+    setState(() => _selectedCv = file);
   }
 }

@@ -76,19 +76,10 @@ class JobListScreen extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: 'Поиск по должности, навыкам или компании...',
                 prefixIcon: const Icon(Icons.search_rounded, size: 22),
-                suffixIcon: Container(
-                  margin: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: scheme.primary,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.tune_rounded,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                ),
+                suffixIcon: Icon(Icons.search_rounded, color: scheme.primary),
               ),
+              onSubmitted: (query) =>
+                  jobModel.load(search: query.trim(), resetSearch: true),
             ),
           ),
 
@@ -193,9 +184,16 @@ class JobListScreen extends StatelessWidget {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  itemCount: jobModel.jobs.length,
+                  itemCount: jobModel.jobs.length + (jobModel.hasMore ? 1 : 0),
                   separatorBuilder: (_, _) => const SizedBox(height: 4),
                   itemBuilder: (context, index) {
+                    if (index == jobModel.jobs.length) {
+                      jobModel.loadMore();
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
                     final job = jobModel.jobs[index];
 
                     return JobCard(
